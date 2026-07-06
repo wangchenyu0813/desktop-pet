@@ -7,6 +7,7 @@ export type DesktopPetApi = {
   hidePet: () => Promise<{ ok: boolean }>;
   resetPetPosition: () => Promise<{ ok: boolean }>;
   setAlwaysOnTop: (enabled: boolean) => Promise<{ ok: boolean }>;
+  quitApp: () => Promise<{ ok: boolean }>;
   onPanelNavigate: (callback: (panel: PanelName) => void) => () => void;
 };
 

@@ -7,7 +7,7 @@ import { usePetStore } from '../stores/petStore';
 import type { PanelName } from '../types/electron';
 
 const lines = [
-  '汪！我是大单，今天也陪你守护毛孩子。',
+  '汪！我是大单，点我互动，右上角可打开面板或退出。',
   '有宠物险、理赔、医院直赔问题，可以随时叫我。',
   '主人工作久了，记得喝水，也记得摸摸大单。'
 ];
@@ -103,6 +103,14 @@ export function PetApp() {
     }
   }
 
+  function hidePet() {
+    window.desktopPet?.hidePet();
+  }
+
+  function quitApp() {
+    window.desktopPet?.quitApp();
+  }
+
   useEffect(() => {
     speak(greeting);
   }, [greeting]);
@@ -136,7 +144,17 @@ export function PetApp() {
       onMouseLeave={closeDockSoon}
     >
       <section className="pet-card group">
-        <div className="pet-app-badge no-drag">大单桌宠.app</div>
+        <div className="pet-topbar no-drag">
+          <button className="pet-mini-button pet-mini-primary" onClick={() => openPanel('home')} title="打开业务中心">
+            面板
+          </button>
+          <button className="pet-mini-button" onClick={hidePet} title="隐藏到菜单栏">
+            隐藏
+          </button>
+          <button className="pet-mini-button pet-mini-danger" onClick={quitApp} title="退出大单智能桌宠">
+            退出
+          </button>
+        </div>
         <PetStatusBar stats={stats} />
         <PetBubble text={bubble || greeting} />
         <button className="pet-hit-area no-drag" onClick={touchPet} aria-label="抚摸大单">

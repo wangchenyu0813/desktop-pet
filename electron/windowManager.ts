@@ -1,4 +1,4 @@
-import { BrowserWindow, screen } from 'electron';
+import { BrowserWindow, Menu, app, screen } from 'electron';
 import Store from 'electron-store';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,6 +13,7 @@ type WindowBounds = {
 type AppStore = {
   petBounds?: WindowBounds;
   petAlwaysOnTop?: boolean;
+  petLayoutVersion?: number;
 };
 
 const __filename = fileURLToPath(import.meta.url);
@@ -24,9 +25,10 @@ let petWindow: BrowserWindow | null = null;
 let panelWindow: BrowserWindow | null = null;
 
 const PET_WINDOW_SIZE = {
-  width: 380,
-  height: 560
+  width: 330,
+  height: 500
 };
+const PET_LAYOUT_VERSION = 2;
 
 function rendererUrl(view: 'pet' | 'panel', panel = 'home') {
   if (isDev) {
@@ -69,13 +71,30 @@ function ensureVisibleBounds(bounds: WindowBounds): WindowBounds {
   };
 }
 
+function initialPetBounds(): WindowBounds {
+  const savedLayoutVersion = store.get('petLayoutVersion');
+  if (savedLayoutVersion !== PET_LAYOUT_VERSION) {
+    const bounds = defaultPetBounds();
+    store.set('petBounds', bounds);
+    store.set('petLayoutVersion', PET_LAYOUT_VERSION);
+    return bounds;
+  }
+  return ensureVisibleBounds(store.get('petBounds') ?? defaultPetBounds());
+}
+
+function showPetWindowNow() {
+  if (!petWindow || petWindow.isDestroyed()) return;
+  petWindow.showInactive();
+  petWindow.moveTop();
+}
+
 export function createPetWindow() {
   if (petWindow && !petWindow.isDestroyed()) {
-    petWindow.show();
+    showPetWindowNow();
     return petWindow;
   }
 
-  const savedBounds = ensureVisibleBounds(store.get('petBounds') ?? defaultPetBounds());
+  const savedBounds = initialPetBounds();
   const petAlwaysOnTop = store.get('petAlwaysOnTop') ?? true;
   petWindow = new BrowserWindow({
     ...savedBounds,
@@ -98,7 +117,33 @@ export function createPetWindow() {
 
   petWindow.setAlwaysOnTop(petAlwaysOnTop, 'floating');
   petWindow.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
-  petWindow.once('ready-to-show', () => petWindow?.show());
+  petWindow.webContents.on('context-menu', () => {
+    Menu.buildFromTemplate([
+      {
+        label: '打开业务中心',
+        click: () => createPanelWindow('home')
+      },
+      {
+        label: '隐藏大单',
+        click: () => petWindow?.hide()
+      },
+      {
+        label: '回到屏幕右下角',
+        click: () => resetPetPosition()
+      },
+      { type: 'separator' },
+      {
+        label: '退出大单智能桌宠',
+        click: () => {
+          quitAppWindows();
+          app.quit();
+        }
+      }
+    ]).popup();
+  });
+  petWindow.once('ready-to-show', showPetWindowNow);
+  petWindow.webContents.once('did-finish-load', showPetWindowNow);
+  setTimeout(showPetWindowNow, 800);
   petWindow.on('moved', () => {
     if (petWindow && !petWindow.isDestroyed()) {
       store.set('petBounds', petWindow.getBounds());

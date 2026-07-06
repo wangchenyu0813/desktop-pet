@@ -4,7 +4,7 @@ type DadanPetProps = {
 
 export function DadanPet({ mood }: DadanPetProps) {
   return (
-    <div className={`relative mx-auto w-[270px] origin-bottom animate-bob pet-mood-${mood}`}>
+    <div className={`relative mx-auto w-[230px] origin-bottom animate-bob pet-mood-${mood}`}>
       <div className="pet-halo" />
       <img
         className="pointer-events-none block w-full select-none drop-shadow-pet"

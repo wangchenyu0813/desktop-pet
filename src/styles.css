@@ -56,22 +56,52 @@ button {
     display: flex;
     align-items: flex-end;
     justify-content: center;
-    padding: 154px 16px 82px;
+    padding: 136px 14px 76px;
   }
 
-  .pet-app-badge {
+  .pet-topbar {
     position: absolute;
     left: 50%;
     top: 10px;
+    display: flex;
+    gap: 6px;
     transform: translateX(-50%);
+    max-width: calc(100% - 16px);
+    padding: 5px;
     border: 1px solid rgba(141, 170, 208, .55);
-    border-radius: 999px;
+    border-radius: 18px;
     background: rgba(255, 255, 255, .86);
     box-shadow: 0 12px 30px rgba(73, 104, 145, .14);
-    color: #1769e0;
+    backdrop-filter: blur(16px);
+  }
+
+  .pet-mini-button {
+    min-width: 42px;
+    height: 28px;
+    border: 0;
+    border-radius: 13px;
+    background: rgba(241, 247, 255, .92);
+    color: #475569;
+    cursor: pointer;
     font-size: 12px;
     font-weight: 800;
-    padding: 6px 12px;
+    transition: transform .15s ease, background .15s ease, color .15s ease, box-shadow .15s ease;
+  }
+
+  .pet-mini-button:hover {
+    transform: translateY(-1px);
+    background: #fff;
+    color: #1769e0;
+    box-shadow: 0 8px 18px rgba(58, 110, 180, .14);
+  }
+
+  .pet-mini-primary {
+    background: linear-gradient(135deg, rgba(225, 241, 255, .95), rgba(245, 251, 255, .95));
+    color: #1769e0;
+  }
+
+  .pet-mini-danger {
+    color: #d34b45;
   }
 
   .pet-hit-area {

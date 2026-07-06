@@ -9,6 +9,7 @@ const api = {
   hidePet: () => ipcRenderer.invoke('pet:hide'),
   resetPetPosition: () => ipcRenderer.invoke('pet:reset-position'),
   setAlwaysOnTop: (enabled: boolean) => ipcRenderer.invoke('pet:set-always-on-top', enabled),
+  quitApp: () => ipcRenderer.invoke('pet:quit'),
   onPanelNavigate: (callback: (panel: PanelName) => void) => {
     const listener = (_event: Electron.IpcRendererEvent, panel: PanelName) => callback(panel);
     ipcRenderer.on('panel:navigate', listener);

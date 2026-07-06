@@ -1,5 +1,5 @@
-import { ipcMain } from 'electron';
-import { createPanelWindow, createPetWindow, getPetWindow, resetPetPosition, setPetAlwaysOnTop, togglePetWindow } from './windowManager.js';
+import { app, ipcMain } from 'electron';
+import { createPanelWindow, createPetWindow, getPetWindow, quitAppWindows, resetPetPosition, setPetAlwaysOnTop, togglePetWindow } from './windowManager.js';
 
 export function registerIpcHandlers() {
   ipcMain.handle('pet:open-panel', (_event, panel: string) => {
@@ -30,6 +30,12 @@ export function registerIpcHandlers() {
 
   ipcMain.handle('pet:set-always-on-top', (_event, enabled: boolean) => {
     setPetAlwaysOnTop(enabled);
+    return { ok: true };
+  });
+
+  ipcMain.handle('pet:quit', () => {
+    quitAppWindows();
+    app.quit();
     return { ok: true };
   });
 }

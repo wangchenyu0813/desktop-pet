@@ -1,7 +1,7 @@
 import { app } from 'electron';
 import { createAppTray } from './tray.js';
 import { registerIpcHandlers } from './ipc.js';
-import { createPanelWindow, createPetWindow, getPetWindow } from './windowManager.js';
+import { createPetWindow, getPetWindow } from './windowManager.js';
 
 app.setName('大单智能桌宠');
 
@@ -35,6 +35,5 @@ if (!hasSingleInstanceLock) {
     } else {
       createPetWindow();
     }
-    createPanelWindow('home');
   });
 }
