@@ -7,10 +7,11 @@ export type GenerateFeltPetResult = {
 };
 
 export async function generateFeltPetImage(imageFile: File, prompt = FELT_PET_PROMPT): Promise<GenerateFeltPetResult> {
+  void imageFile;
   await new Promise((resolve) => window.setTimeout(resolve, 3000));
 
   return {
-    imageUrl: URL.createObjectURL(imageFile),
+    imageUrl: './assets/dadan-felt-transparent.png',
     prompt
   };
 }

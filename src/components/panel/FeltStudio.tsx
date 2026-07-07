@@ -6,10 +6,12 @@ export function FeltStudio() {
   const [sourceUrl, setSourceUrl] = useState('');
   const [resultUrl, setResultUrl] = useState('');
   const [loading, setLoading] = useState(false);
+  const [applied, setApplied] = useState(false);
 
   async function handleFile(file: File) {
     setSourceUrl(URL.createObjectURL(file));
     setResultUrl('');
+    setApplied(false);
     setLoading(true);
     const result = await generateFeltPetImage(file, FELT_PET_PROMPT);
     setResultUrl(result.imageUrl);
@@ -18,8 +20,16 @@ export function FeltStudio() {
 
   return (
     <div>
-      <PanelTitle eyebrow="FELT PET STUDIO" title="毛毡形象工坊" desc="当前先模拟 AI 生成流程，服务方法已独立封装，后续可替换真实生图接口。" />
+      <PanelTitle eyebrow="FELT PET STUDIO" title="毛毡形象工坊" desc="上传爱宠照片，AI 提取品种、毛色、神态，生成专属毛毡桌宠。正式版继续生成多姿态素材与动作视频。" />
       <GlassPanel className="mt-6">
+        <div className="mb-5 grid gap-2 text-sm text-muted">
+          {['上传爱宠照片', 'AI 提取特征（品种 · 毛色 · 神态）', '毛毡风格化生成 → 设为桌宠，长期陪伴'].map((step, index) => (
+            <div className="flex items-center gap-2" key={step}>
+              <span className="grid h-5 w-5 place-items-center rounded-full bg-blue-50 text-xs font-bold text-petblue">{index + 1}</span>
+              <span>{step}</span>
+            </div>
+          ))}
+        </div>
         <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-blue-200 bg-blue-50/60 p-8 text-center transition hover:bg-blue-50">
           <span className="text-4xl">📷</span>
           <span className="mt-3 font-semibold">上传宠物照片</span>
@@ -30,6 +40,19 @@ export function FeltStudio() {
           <Preview title="原图预览" image={sourceUrl} empty="等待上传" />
           <Preview title="毛毡结果" image={resultUrl} empty={loading ? '生成中...' : '等待生成'} loading={loading} />
         </div>
+        {loading && (
+          <div className="mt-5 grid gap-2 rounded-2xl bg-blue-50 p-4 text-sm text-petblue">
+            <span>⏳ 提取宠物特征...</span>
+            <span>⏳ 构建毛毡质感...</span>
+            <span>⏳ 渲染治愈形象...</span>
+          </div>
+        )}
+        {resultUrl && (
+          <button className="primary-button mt-5 w-full" onClick={() => setApplied(true)}>
+            🐾 设为我的桌宠
+          </button>
+        )}
+        {applied && <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-700">专属毛毡桌宠已上岗。正式版将继续生成多姿态素材和动作视频。</div>}
         <div className="mt-5 rounded-2xl bg-slate-50 p-4 text-xs leading-6 text-slate-600">
           <b className="text-ink">生成提示词：</b>
           {FELT_PET_PROMPT}

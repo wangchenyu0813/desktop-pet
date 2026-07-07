@@ -13,6 +13,8 @@ type PetStore = {
   addMood: (value: number) => void;
   addHealth: (value: number) => void;
   addPoints: (value: number) => void;
+  spendPoints: (value: number) => boolean;
+  setHealth: (value: number) => void;
   decay: () => void;
 };
 
@@ -31,6 +33,15 @@ export const usePetStore = create<PetStore>((set) => ({
   addMood: (value) => set((state) => ({ stats: { ...state.stats, mood: clamp(state.stats.mood + value) } })),
   addHealth: (value) => set((state) => ({ stats: { ...state.stats, health: clamp(state.stats.health + value) } })),
   addPoints: (value) => set((state) => ({ stats: { ...state.stats, points: Math.max(0, state.stats.points + value) } })),
+  spendPoints: (value) => {
+    let success = false;
+    set((state) => {
+      success = state.stats.points >= value;
+      return success ? { stats: { ...state.stats, points: state.stats.points - value } } : state;
+    });
+    return success;
+  },
+  setHealth: (value) => set((state) => ({ stats: { ...state.stats, health: clamp(value) } })),
   decay: () =>
     set((state) => ({
       stats: {

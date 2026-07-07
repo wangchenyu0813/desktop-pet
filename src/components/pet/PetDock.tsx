@@ -8,17 +8,18 @@ type PetDockProps = {
 };
 
 const actionButtons = [
+  { key: 'touch', icon: '🤚', label: '抚摸' },
   { key: 'feed', icon: '🍖', label: '喂食' },
   { key: 'walk', icon: '🐾', label: '遛弯' },
   { key: 'poop', icon: '💩', label: '铲屎' },
-  { key: 'soothe', icon: '🤗', label: '安抚' }
+  { key: 'sleep', icon: '😴', label: '哄睡' }
 ];
 
 const panelButtons: Array<{ key: PanelName; icon: string; label: string }> = [
+  { key: 'studio', icon: '🎨', label: '工坊' },
   { key: 'chat', icon: '💬', label: '咨询' },
-  { key: 'center', icon: '🛡️', label: '保险' },
-  { key: 'claim', icon: '🚑', label: '理赔' },
-  { key: 'studio', icon: '🎨', label: '工坊' }
+  { key: 'center', icon: '🛡️', label: '守护' },
+  { key: 'claim', icon: '🚑', label: '理赔' }
 ];
 
 export function PetDock({ open, sick, onAction, onOpenPanel }: PetDockProps) {

@@ -7,8 +7,8 @@ import type { PanelName } from '../types/electron';
 
 const tabs: Array<{ key: PanelName; label: string; icon: string }> = [
   { key: 'home', label: '总览', icon: '🐾' },
-  { key: 'chat', label: 'AI 咨询', icon: '💬' },
-  { key: 'center', label: '保险中心', icon: '🛡️' },
+  { key: 'chat', label: 'AI 守护助手', icon: '💬' },
+  { key: 'center', label: '守护中心', icon: '🛡️' },
   { key: 'claim', label: '理赔试算', icon: '🚑' },
   { key: 'studio', label: '毛毡工坊', icon: '🎨' }
 ];
@@ -32,7 +32,7 @@ export function PanelApp() {
           <div className="mb-7">
             <div className="text-xs font-semibold text-petblue">DADAN DESKTOP PET</div>
             <h1 className="mt-2 text-2xl font-bold tracking-normal">大单智能桌宠</h1>
-            <p className="mt-2 text-sm leading-6 text-muted">宠物险售前、投保、理赔、售后的陪伴式入口。</p>
+            <p className="mt-2 text-sm leading-6 text-muted">宠物全生命周期陪伴 + 宠物险服务 Agent。</p>
           </div>
           <nav className="space-y-2">
             {tabs.map((tab) => (
@@ -63,18 +63,31 @@ function HomePanel({ onOpen }: { onOpen: (panel: PanelName) => void }) {
   return (
     <div>
       <div className="mb-8">
-        <div className="text-sm font-semibold text-petblue">老板/投资人演示版 MVP</div>
-        <h2 className="mt-2 text-4xl font-bold tracking-normal">大单是桌面宠物，也是宠物险服务 Agent。</h2>
+        <div className="text-sm font-semibold text-petblue">产品 Demo v6 · Electron MVP</div>
+        <h2 className="mt-2 text-4xl font-bold tracking-normal">大单是会陪伴、会提醒、会转化的宠物 AI 桌宠。</h2>
         <p className="mt-4 max-w-3xl text-base leading-8 text-muted">
-          桌宠负责陪伴、提醒和触达；业务面板承接咨询、投保、理赔、续保和毛毡形象生成。当前版本先跑通真实桌面应用结构。
+          桌宠负责日常陪伴、互动状态、动作素材、彩蛋和主动触达；业务面板承接健康养护问答、保单 OCR、直赔医院、洗护预约、积分权益、投保推荐和理赔试算。
         </p>
+      </div>
+      <div className="mb-6 grid grid-cols-4 gap-3">
+        {[
+          ['互动', '抚摸/喂食/遛弯/铲屎/哄睡'],
+          ['陪伴', '情绪承接、礼物卡、喝水提醒'],
+          ['服务', '健康档案、医院洗护、保单 OCR'],
+          ['转化', '宠物险推荐、药直赔、续保']
+        ].map(([title, desc]) => (
+          <div className="rounded-2xl border border-white/70 bg-white/68 p-4 shadow-soft" key={title}>
+            <div className="font-bold text-petblue">{title}</div>
+            <div className="mt-1 text-xs leading-5 text-muted">{desc}</div>
+          </div>
+        ))}
       </div>
       <div className="grid grid-cols-2 gap-4">
         {[
-          ['chat', '💬', 'AI 智能咨询', '宠物险问答、条款解释、推荐理由。'],
-          ['center', '🛡️', '保险中心', '电子保单、附近医院、积分权益。'],
-          ['claim', '🚑', '理赔试算', '模拟生病事件和直赔闭环。'],
-          ['studio', '🎨', '毛毡工坊', '上传照片生成专属桌宠形象。']
+          ['chat', '💬', '宠物 AI 守护助手', '健康、养护、医疗、保障问答，支持情绪陪伴和中立保险推荐。'],
+          ['center', '🛡️', '大单守护中心', '健康档案、电子保单、常去医院、美容洗护、积分商城。'],
+          ['claim', '🚑', '理赔试算', '模拟急性肠胃炎事件和药直赔闭环，展示售后价值。'],
+          ['studio', '🎨', '毛毡形象工坊', '上传照片生成专属毛毡桌宠，预留多姿态/动作视频管线。']
         ].map(([key, icon, title, desc]) => (
           <button className="feature-card text-left" key={key} onClick={() => onOpen(key as PanelName)}>
             <span className="text-3xl">{icon}</span>

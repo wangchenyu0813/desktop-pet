@@ -1,5 +1,7 @@
+export type PetMood = 'idle' | 'happy' | 'eating' | 'walk' | 'scooping' | 'hungry' | 'sick' | 'sleep';
+
 type DadanPetProps = {
-  mood: 'idle' | 'happy' | 'eating' | 'walk' | 'sick' | 'sleep';
+  mood: PetMood;
 };
 
 export function DadanPet({ mood }: DadanPetProps) {
