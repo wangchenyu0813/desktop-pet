@@ -1,0 +1,13 @@
+services:
+  dadan-server:
+    build: .
+    container_name: dadan-server
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "8000:8000"
+    # 网关在京东内网(llm-gw.jd.local)，容器需能解析/路由到该地址：
+    # 使用宿主机网络或配置 extra_hosts 指向内网 DNS。
+    # network_mode: host
+    # extra_hosts:
+    #   - "llm-gw.jd.local:10.x.x.x"
