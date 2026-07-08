@@ -56,7 +56,7 @@ button {
     display: flex;
     align-items: flex-end;
     justify-content: center;
-    padding: 136px 14px 78px;
+    padding: 122px 14px 118px;
   }
 
   .pet-topbar {
@@ -114,7 +114,7 @@ button {
 
   .pet-actor {
     position: relative;
-    min-height: 300px;
+    min-height: 302px;
     width: 100%;
     display: grid;
     place-items: end center;
@@ -200,16 +200,20 @@ button {
   }
 
   .pet-dock {
-    max-width: calc(100% - 18px);
+    width: min(312px, calc(100% - 18px));
+    display: grid;
+    gap: 5px;
+    transform: translateX(-50%);
+    animation: petDockIn .2s ease-out both;
   }
 
   .pet-moment {
     position: absolute;
     left: 50%;
-    bottom: 8px;
+    bottom: 6px;
     z-index: 5;
-    width: 210px;
-    height: 300px;
+    width: 200px;
+    height: 286px;
     transform: translateX(-50%);
     overflow: hidden;
     border-radius: 26px;
@@ -292,24 +296,40 @@ button {
 
   .dock-button {
     display: grid;
-    width: 38px;
-    height: 44px;
+    width: 42px;
+    height: 40px;
+    flex: 0 0 42px;
     place-items: center;
     border: 0;
-    border-radius: 13px;
+    border-radius: 14px;
     background: rgba(241, 247, 255, .86);
     color: #172033;
     cursor: pointer;
-    font-size: 20px;
+    font-size: 18px;
     transition: transform .15s ease, background .15s ease, box-shadow .15s ease;
   }
 
   .dock-button small {
     display: block;
-    margin-top: -4px;
+    margin-top: -5px;
     color: #64748b;
     font-size: 9px;
     line-height: 1;
+  }
+
+  .dock-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .dock-divider {
+    height: 1px;
+    width: calc(100% - 20px);
+    justify-self: center;
+    background: linear-gradient(90deg, transparent, rgba(140, 175, 225, .46), transparent);
   }
 
   .dock-button:hover {
@@ -434,6 +454,17 @@ button {
   from {
     opacity: 0;
     transform: translateX(-50%) translateY(24px) scale(.86);
+  }
+}
+
+@keyframes petDockIn {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(10px) scale(.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
   }
 }
 

@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { DadanPet, type PetMood } from '../components/pet/DadanPet';
 import { PetBubble } from '../components/pet/PetBubble';
 import { PetDock } from '../components/pet/PetDock';
-import { PetStatusBar } from '../components/pet/PetStatusBar';
 import { usePetStore } from '../stores/petStore';
 import type { PanelName } from '../types/electron';
 
@@ -46,7 +45,7 @@ function pick<T>(items: T[]) {
 export function PetApp() {
   const { stats, addMood, addFood, addHealth, addPoints, decay } = usePetStore();
   const [bubble, setBubble] = useState(lines[0]);
-  const [dockOpen, setDockOpen] = useState(false);
+  const [dockOpen, setDockOpen] = useState(true);
   const [mood, setMood] = useState<PetMood>('idle');
   const [moment, setMoment] = useState<Moment | null>(null);
   const [eggCount, setEggCount] = useState(0);
@@ -77,7 +76,7 @@ export function PetApp() {
 
   function closeDockSoon() {
     window.clearTimeout(dockTimer.current);
-    dockTimer.current = window.setTimeout(() => setDockOpen(false), 900);
+    setDockOpen(true);
   }
 
   function setTimedMood(nextMood: PetMood, duration?: number, text?: string) {
@@ -290,7 +289,6 @@ export function PetApp() {
             退出
           </button>
         </div>
-        <PetStatusBar stats={stats} />
         <PetBubble text={bubble || greeting} />
         <div className="pet-actor">
           <button className={`pet-hit-area no-drag ${moment ? 'pet-sprite-hidden' : ''}`} onClick={touchPet} aria-label="抚摸大单">

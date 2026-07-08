@@ -25,10 +25,10 @@ let petWindow: BrowserWindow | null = null;
 let panelWindow: BrowserWindow | null = null;
 
 const PET_WINDOW_SIZE = {
-  width: 330,
-  height: 500
+  width: 350,
+  height: 550
 };
-const PET_LAYOUT_VERSION = 2;
+const PET_LAYOUT_VERSION = 3;
 
 function rendererUrl(view: 'pet' | 'panel', panel = 'home') {
   if (isDev) {
