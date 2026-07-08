@@ -866,7 +866,41 @@ function giftRain(emoji) {
     stage.appendChild(g); setTimeout(()=>g.remove(),2600);
   }
 }
-function aiReply(q) {
+/* ===== 在线 AI：调用后端 /api/chat 流式；失败自动降级本地知识库 ===== */
+const API_BASE = (window.dadanAPI && window.dadanAPI.apiBase) ? window.dadanAPI.apiBase : 'http://localhost:8000';
+async function streamFromBackend(q, d){
+  const resp = await fetch(API_BASE.replace(/\/$/,'')+'/api/chat', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ messages:[{role:'user', content:q}] })
+  });
+  if(!resp.ok || !resp.body) throw new Error('backend '+resp.status);
+  const reader = resp.body.getReader(); const dec = new TextDecoder();
+  let buf='', text='', started=false;
+  while(true){
+    const { value, done } = await reader.read(); if(done) break;
+    buf += dec.decode(value,{stream:true}); let idx;
+    while((idx = buf.indexOf('\n\n')) >= 0){
+      const line = buf.slice(0,idx).trim(); buf = buf.slice(idx+2);
+      if(!line.startsWith('data:')) continue;
+      const data = line.slice(5).trim();
+      if(data === '[DONE]'){ if(!started) throw new Error('empty'); return; }
+      let ev; try{ ev = JSON.parse(data); }catch(_){ continue; }
+      if(ev.error) throw new Error(ev.error);
+      if(ev.t){ started=true; d.classList.remove('typing'); text += ev.t; d.innerHTML = renderRich(text); bindMore(d); scrollMsgs(); }
+    }
+  }
+  if(!started) throw new Error('empty');
+}
+async function aiReply(q){
+  const emo = EMO.find(e=>e.test.test(q));
+  if(emo) return aiReplyLocal(q);                                   // 情感人格：本地
+  if(q.includes('推荐')&&(q.includes('险')||q.includes('保'))) return aiReplyLocal(q); // 引导式荐品：本地
+  const d=document.createElement('div'); d.className='msg ai typing'; d.textContent='大单想了想';
+  $('#msgs').appendChild(d); scrollMsgs();
+  try{ await streamFromBackend(q, d); setState('happy',1500); if(q.includes('医院')){ openPanel('center'); switchTab('t3'); } }
+  catch(err){ d.remove(); aiReplyLocal(q); }                        // 离线/失败：降级本地知识库
+}
+function aiReplyLocal(q) {
   /* 情感意图优先：温暖人格承接 */
   const emo = EMO.find(e=>e.test.test(q));
   if (emo) {
