@@ -13,6 +13,8 @@ contextBridge.exposeInMainWorld('dadanAPI', {
   assetUrl: (name) => pathToFileURL(path.join(assetRoot, name)).toString(),
   // 鼠标穿透开关（true=透传桌面，false=可点大单/面板）
   setIgnoreMouse: (ignore) => ipcRenderer.send('set-ignore-mouse', ignore),
+  setHitRegions: (regions) => ipcRenderer.send('set-hit-regions', regions),
+  setInteractionLock: (locked) => ipcRenderer.send('set-interaction-lock', locked),
   // 系统浏览器打开外链（投保跳转持牌页面）
   openExternal: (url) => ipcRenderer.send('open-external', url),
   // 明确退出应用（互动坞电源键 / 右键菜单兜底）

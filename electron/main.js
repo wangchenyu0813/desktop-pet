@@ -3,6 +3,33 @@ const path = require('node:path')
 
 let win = null
 let tray = null
+let hitRegions = []
+let mouseIgnoring = true
+let interactionLocked = false
+let mouseGate = null
+
+function setMouseIgnoring (ignore) {
+  if (!win || mouseIgnoring === ignore) return
+  mouseIgnoring = ignore
+  win.setIgnoreMouseEvents(ignore, { forward: true })
+}
+
+function pointInRegion (x, y, r) {
+  return x >= r.x && y >= r.y && x <= r.x + r.width && y <= r.y + r.height
+}
+
+function startMouseGate () {
+  if (mouseGate) clearInterval(mouseGate)
+  mouseGate = setInterval(() => {
+    if (!win || win.isDestroyed()) return
+    const cursor = screen.getCursorScreenPoint()
+    const bounds = win.getBounds()
+    const x = cursor.x - bounds.x
+    const y = cursor.y - bounds.y
+    const hit = interactionLocked || hitRegions.some(region => pointInRegion(x, y, region))
+    setMouseIgnoring(!hit)
+  }, 60)
+}
 
 function createWindow () {
   const { workArea } = screen.getPrimaryDisplay()
@@ -28,14 +55,32 @@ function createWindow () {
 
   win.setAlwaysOnTop(true, 'screen-saver')
   win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true })
-  // 默认整窗穿透，鼠标事件透传到桌面；命中大单/面板时由渲染层动态取消穿透
+  // 默认整窗穿透；主进程用系统鼠标坐标命中桌宠/面板后再解除穿透
   win.setIgnoreMouseEvents(true, { forward: true })
   win.loadFile(path.join(__dirname, 'renderer', 'pet.html'))
+  startMouseGate()
+
+  win.on('closed', () => {
+    if (mouseGate) clearInterval(mouseGate)
+    mouseGate = null
+    win = null
+    hitRegions = []
+    interactionLocked = false
+  })
 }
 
-// 渲染层命中检测：只有大单本体/互动坞/面板可点，其余透传桌面
+// 兼容旧渲染逻辑：只有大单本体/互动坞/面板可点，其余透传桌面
 ipcMain.on('set-ignore-mouse', (_e, ignore) => {
-  if (win) win.setIgnoreMouseEvents(!!ignore, { forward: true })
+  setMouseIgnoring(!!ignore)
+})
+ipcMain.on('set-hit-regions', (_e, regions) => {
+  hitRegions = Array.isArray(regions)
+    ? regions.filter(r => r && Number.isFinite(r.x) && Number.isFinite(r.y) && r.width > 0 && r.height > 0)
+    : []
+})
+ipcMain.on('set-interaction-lock', (_e, locked) => {
+  interactionLocked = !!locked
+  if (interactionLocked) setMouseIgnoring(false)
 })
 // 投保等外链一律走系统浏览器打开持牌页面
 ipcMain.on('open-external', (_e, url) => {

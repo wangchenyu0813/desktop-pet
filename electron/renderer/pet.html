@@ -432,6 +432,23 @@ const stage = $('#stage'), wrap = $('#pet-wrap');
 let stats = { food:80, mood:75, hp:100, pts:0 };
 let state = 'idle', sickShown = false;
 
+function syncHitRegions() {
+  if (!(window.dadanAPI && window.dadanAPI.setHitRegions)) return;
+  const regions = [];
+  ['#pet-wrap', '.panel.open', '#toast'].forEach(sel => {
+    document.querySelectorAll(sel).forEach(el => {
+      const style = getComputedStyle(el);
+      if (style.display === 'none' || style.visibility === 'hidden') return;
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) regions.push({ x:r.left, y:r.top, width:r.width, height:r.height });
+    });
+  });
+  window.dadanAPI.setHitRegions(regions);
+}
+const lockInteraction = locked => {
+  if (window.dadanAPI && window.dadanAPI.setInteractionLock) window.dadanAPI.setInteractionLock(locked);
+};
+
 /* ===== 形象与互动素材：全部内嵌 base64 透明 webm，绝不读取本地文件（打包分发后不会丢图/丢动画） ===== */
 $('#sprite').src = ASSETS.idle;
 const MEDIA = {
@@ -592,12 +609,20 @@ wrap.style.left=(innerWidth-300)+'px'; wrap.style.top=Math.max(20,(innerHeight-5
 let drag=null;
 wrap.addEventListener('mousedown', e => {
   if (e.target.closest('#dock')) return;
+  lockInteraction(true);
   drag = { dx:e.clientX-wrap.offsetLeft, dy:e.clientY-wrap.offsetTop, moved:false };
 });
 addEventListener('mousemove', e => { if(!drag) return; drag.moved=true;
   wrap.style.left = Math.max(0,Math.min(innerWidth-235,e.clientX-drag.dx))+'px';
-  wrap.style.top  = Math.max(30,Math.min(innerHeight-395,e.clientY-drag.dy))+'px'; });
-addEventListener('mouseup', e => { if (drag && !drag.moved && (e.target.id==='sprite'||e.target.closest('#moment'))) petTouch(); drag=null; });
+  wrap.style.top  = Math.max(30,Math.min(innerHeight-395,e.clientY-drag.dy))+'px';
+  syncHitRegions();
+});
+addEventListener('mouseup', e => {
+  if (drag && !drag.moved && (e.target.id==='sprite'||e.target.closest('#moment'))) petTouch();
+  drag=null;
+  lockInteraction(false);
+  syncHitRegions();
+});
 
 /* ===== PillNav 互动坞 ===== */
 const dbtns=[...document.querySelectorAll('.dbtn')];
@@ -983,24 +1008,17 @@ $('#gen-apply').onclick=()=>{ $('#studio').classList.remove('open'); hearts();
 
 render();
 
-/* ===== 鼠标穿透命中检测：只有大单本体/互动坞/面板/气泡可点，其余透传到桌面 ===== */
+/* ===== 鼠标穿透命中区域：主进程按系统鼠标坐标统一判断，拖拽/右键更稳定 ===== */
 (function(){
-  if(!(window.dadanAPI && window.dadanAPI.setIgnoreMouse)) return;
-  const HIT = '#pet-wrap, .panel.open, #toast';
-  let ignoring = null;
-  function refresh(x,y){
-    const el = document.elementFromPoint(x,y);
-    const interactive = !!(el && el.closest(HIT));
-    const shouldIgnore = !interactive;
-    if(shouldIgnore !== ignoring){ ignoring = shouldIgnore; window.dadanAPI.setIgnoreMouse(shouldIgnore); }
-  }
-  document.addEventListener('mousemove', e=>refresh(e.clientX,e.clientY), true);
-  // 面板开/关后光标可能没动，主动刷新一次命中
-  const mo = new MutationObserver(()=>{ const e=window.__lastMouse; if(e) refresh(e.x,e.y); });
+  if(!(window.dadanAPI && window.dadanAPI.setHitRegions)) return;
+  const mo = new MutationObserver(syncHitRegions);
   mo.observe(document.body,{attributes:true,subtree:true,attributeFilter:['class']});
-  document.addEventListener('mousemove', e=>window.__lastMouse={x:e.clientX,y:e.clientY}, true);
-  // 初始整窗穿透
-  window.dadanAPI.setIgnoreMouse(true);
+  addEventListener('resize', syncHitRegions);
+  document.addEventListener('mousemove', syncHitRegions, true);
+  document.addEventListener('mousedown', syncHitRegions, true);
+  document.addEventListener('contextmenu', syncHitRegions, true);
+  setInterval(syncHitRegions, 250);
+  requestAnimationFrame(syncHitRegions);
 })();
 /* ===== 托盘指令：主进程可让守护中心/咨询窗打开或切换显示 ===== */
 (function(){
