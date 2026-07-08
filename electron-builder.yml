@@ -1,0 +1,37 @@
+appId: com.dadan.desktoppet
+productName: 大单智能桌宠
+copyright: © 2026 wangchenyu0813
+directories:
+  output: release
+  buildResources: build
+files:
+  - electron/**/*
+  - "!**/*.map"
+asar: true
+mac:
+  category: public.app-category.entertainment
+  icon: build/icon.png
+  target:
+    - target: dmg
+      arch:
+        - arm64
+        - x64
+    - target: zip
+      arch:
+        - arm64
+        - x64
+  # 无开发者证书时以未签名 / ad-hoc 方式产出（用户首次打开需右键→打开）
+  identity: null
+  hardenedRuntime: false
+  gatekeeperAssess: false
+dmg:
+  title: 大单智能桌宠
+  # 简洁的拖拽安装布局
+  contents:
+    - x: 130
+      y: 220
+      type: file
+    - x: 410
+      y: 220
+      type: link
+      path: /Applications

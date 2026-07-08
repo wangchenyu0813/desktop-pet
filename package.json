@@ -1,0 +1,20 @@
+{
+  "name": "dadan-desktop-pet",
+  "productName": "大单智能桌宠",
+  "version": "1.0.0",
+  "description": "大单智能桌宠 · 桌面 AI 宠物（透明悬浮 · 宠物险咨询/理赔/毛毡形象）",
+  "author": "wangchenyu0813",
+  "license": "MIT",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "pack:mac": "electron-builder --mac dir",
+    "dist:mac": "electron-builder --mac dmg zip",
+    "dist:mac:arm": "electron-builder --mac dmg zip --arm64",
+    "dist:mac:intel": "electron-builder --mac dmg zip --x64"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  }
+}
