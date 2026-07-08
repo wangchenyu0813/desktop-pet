@@ -1,5 +1,6 @@
 node_modules/
 release/
+release*/
 dist/
 .env
 .env.*
@@ -7,3 +8,5 @@ dist/
 .DS_Store
 *.log
 npm-debug.log*
+/renderer/
+发布到GitHub.command

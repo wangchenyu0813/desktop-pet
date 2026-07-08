@@ -8,6 +8,8 @@ files:
   - electron/**/*
   - "!**/*.map"
 asar: true
+asarUnpack:
+  - electron/assets/scooping.mov
 mac:
   category: public.app-category.entertainment
   icon: build/icon.png

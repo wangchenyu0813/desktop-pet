@@ -130,6 +130,8 @@
   .dbtn:hover::before { transform:scale(1); }
   .dbtn:active { transform:translateY(-2px) scale(.92); }
   .dbtn.on::before { transform:scale(1); background:linear-gradient(135deg,#2a5fc0,#4a90e8); }
+  .dbtn.quit::before { background:linear-gradient(135deg,#ef4444,#fb7185); }
+  .dbtn.quit small { background:linear-gradient(135deg,#ef4444,#fb7185); box-shadow:0 6px 14px rgba(239,68,68,.35); }
   .dbtn small { position:absolute; top:-26px; left:50%; transform:translateX(-50%) translateY(8px) rotateX(60deg);
     white-space:nowrap; font-size:10px; font-weight:600; color:#fff; opacity:0;
     background:linear-gradient(135deg,#3b7ce0,#5fa2f5); padding:3px 10px; border-radius:9999px;
@@ -315,6 +317,7 @@
       <button class="dbtn" data-act="studio">🎨<small>毛毡工坊</small></button>
       <button class="dbtn" data-act="chat">💬<small>AI 咨询</small></button>
       <button class="dbtn" data-act="center">🛡️<small>守护中心</small></button>
+      <button class="dbtn quit" data-act="quit">⏻<small>退出大单</small></button>
     </div>
   </div>
 
@@ -436,7 +439,7 @@ const MEDIA = {
   eating:   { src: ASSETS.feeding,  video:true },   /* 喂狗粮 */
   biscuit:  { src: ASSETS.biscuit,  video:true },   /* 喂饼干（零食） */
   walking:  { src: ASSETS.walking,  video:true },   /* 遛弯 */
-  scooping: { src: null },                           /* 铲屎：暂无专属动图 → 回退 CSS 动画 */
+  scooping: { src: window.dadanAPI ? window.dadanAPI.assetUrl('scooping.mov') : "../assets/scooping.mov", video:true }, /* 铲屎：透明 HEVC 动效 */
   sleeping: { src: ASSETS.sleeping, video:true },   /* 睡觉 */
 };
 /* 互动瞬间卡：有原画则展示，无素材保持默认动画 */
@@ -603,6 +606,7 @@ dbtns.forEach(b=>b.onclick=e=>{
   dbtns.forEach(x=>x.classList.remove('on')); b.classList.add('on');
   setTimeout(()=>b.classList.remove('on'), 1200);
   const a=b.dataset.act;
+  if (a==='quit'){ say('大单先回窝啦，下次见！'); setTimeout(()=>window.dadanAPI&&window.dadanAPI.quitApp&&window.dadanAPI.quitApp(), 260); return; }
   if (a==='touch'){ petTouch(); }
   if (a==='feed'){ addStat('food',18); addStat('hp',3); addPts(10);
     setState('eating',4500,'咔嚓咔嚓…狗粮真香！积分 +10 🦴'); showMoment('eating',4500); countInteraction(); }
@@ -615,6 +619,10 @@ dbtns.forEach(b=>b.onclick=e=>{
   if (a==='studio'){ openPanel('studio'); }
   if (a==='chat'){ openChat(); }
   if (a==='center'){ openPanel('center'); $('#pts2').textContent=stats.pts; }
+});
+wrap.addEventListener('contextmenu', e=>{
+  e.preventDefault();
+  if (window.dadanAPI&&window.dadanAPI.showPetMenu) window.dadanAPI.showPetMenu();
 });
 function goWalk() {
   addStat('mood',12); addStat('hp',5); addPts(15);

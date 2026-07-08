@@ -41,6 +41,17 @@ ipcMain.on('set-ignore-mouse', (_e, ignore) => {
 ipcMain.on('open-external', (_e, url) => {
   if (typeof url === 'string' && /^https?:\/\//.test(url)) shell.openExternal(url)
 })
+// 互动坞/右键菜单主动退出
+ipcMain.on('quit-app', () => app.quit())
+ipcMain.on('show-pet-menu', () => {
+  if (!win) return
+  Menu.buildFromTemplate([
+    { label: '打开守护中心', click: () => sendTray('center') },
+    { label: 'AI 咨询', click: () => sendTray('chat') },
+    { type: 'separator' },
+    { label: '退出大单', click: () => app.quit() },
+  ]).popup({ window: win })
+})
 
 function sendTray (cmd) { if (win) win.webContents.send('tray-cmd', cmd) }
 
